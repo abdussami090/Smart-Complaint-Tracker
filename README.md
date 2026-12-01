@@ -34,6 +34,7 @@ Complaints recorded in scattered documents or informal messages can be difficult
 - Separate model, DAO, service, and GUI layers.
 - BCrypt password hashing and command-line account provisioning.
 - Maven build with a packaged JAR.
+- Service-layer role checks backed by authenticated sessions.
 
 ## Technology Stack
 
@@ -129,7 +130,7 @@ If your MySQL server uses port **3311**, replace `3306` with `3311` in `DB_URL`.
 mvn clean package
 ```
 
-The Maven build has been reported successful with Java 17 and generates a shaded JAR at `target/SmartComplaintTracker-1.0-SNAPSHOT.jar`. The packaged application's startup still needs to be tested with a configured database.
+The Maven build passed locally with Java 17 and generates a shaded JAR at `target/SmartComplaintTracker-1.0-SNAPSHOT.jar`. The packaged application's startup still needs to be tested with a configured database.
 
 ### 5. Provision accounts
 
@@ -153,11 +154,11 @@ The provisioning command prompts for a password without echoing it. Passwords mu
 java -jar target/SmartComplaintTracker-1.0-SNAPSHOT.jar
 ```
 
-The Java Swing window should open after a successful database connection. Account provisioning, GUI startup, and complaint workflows have **not yet been verified end-to-end** in the packaged release.
+The Java Swing window should open after a successful database connection. Account provisioning, GUI startup, and complaint workflows have **not yet been verified end-to-end** against an isolated MySQL database. Both JAR commands were checked against an intentionally unreachable synthetic address and reached the expected connection failure.
 
 ## Screenshots
 
-Sanitized screenshots will be added after local verification:
+Sanitized screenshots will be added after local verification. See [the capture plan and demo script](docs/DEMO.md):
 
 - Login screen
 - Citizen dashboard and complaint form
@@ -170,17 +171,17 @@ Use fictional test accounts and complaints in all public screenshots.
 
 | Check | Status |
 | --- | --- |
-| Maven package build | Passed (reported) |
-| Shaded JAR generated | Yes (reported) |
+| Maven clean test | Passed: 9 tests, 0 failures, 0 errors, 0 skipped |
+| Maven clean package and shaded JAR | Passed; manifest and key resources inspected |
 | JAR startup with MySQL | Not yet verified |
 | Citizen and administrator login | Not yet verified |
 | Complaint creation, viewing, updates, and deletion | Not yet verified end-to-end |
-| Automated tests | Not yet added |
+| Database integration tests | Not yet added |
 
 ## Known Limitations
 
 - A running MySQL server and graphical desktop are required.
-- Role restrictions are currently applied by the desktop GUI. **Service-layer authorization is not yet enforced** and must be improved before wider use.
+- Service-layer operations check authenticated sessions and roles. These checks cannot protect against a user who controls the client or has direct database access.
 - The client connects directly to MySQL; this architecture is intended for a controlled local demonstration, **not an internet-facing multi-user production deployment**.
 - There is no account-recovery or password-reset interface.
 - Hibernate currently updates the schema automatically; there is no managed migration process.
@@ -188,8 +189,7 @@ Use fictional test accounts and complaints in all public screenshots.
 
 ## Planned Improvements
 
-- Enforce role-based authorization in the service layer.
-- Add automated unit and database integration tests.
+- Add isolated MySQL integration tests and verify the desktop workflows.
 - Replace automatic schema updates with managed migrations.
 - Improve input validation and error feedback.
 - Add account recovery and simplified desktop distribution.
