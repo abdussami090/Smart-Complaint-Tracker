@@ -1,6 +1,7 @@
 package com.tracker;
 
 import com.tracker.service.ComplaintService;
+import com.tracker.service.AccountProvisioningService;
 import com.tracker.ui.ComplaintTrackerGUI;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.support.ClassPathXmlApplicationContext;
@@ -27,7 +28,7 @@ public class SmartComplaintTracker {
             char[] password = System.console().readPassword("Password (at least 12 characters): ");
             if (password == null) throw new IllegalStateException("Password input unavailable");
             try {
-                complaintService.createUser(args[1], new String(password), args[2]);
+                context.getBean(AccountProvisioningService.class).createUser(args[1], new String(password), args[2]);
                 System.out.println("User created.");
             } finally {
                 java.util.Arrays.fill(password, '\0');

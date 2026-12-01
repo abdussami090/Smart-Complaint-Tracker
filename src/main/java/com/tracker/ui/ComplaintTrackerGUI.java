@@ -1,7 +1,7 @@
 package com.tracker.ui;
 
 import com.tracker.model.Complaint;
-import com.tracker.model.User;
+import com.tracker.service.ComplaintService.Session;
 import com.tracker.service.ComplaintService;
 
 import javax.swing.*;
@@ -13,7 +13,7 @@ import java.util.List;
 public class ComplaintTrackerGUI extends JFrame {
 
     private final ComplaintService complaintService;
-    private User currentUser;
+    private Session currentUser;
 
     private CardLayout cardLayout;
     private JPanel mainCardContainer;
@@ -235,7 +235,7 @@ public class ComplaintTrackerGUI extends JFrame {
         String username = txtUsername.getText().trim();
         String password = new String(txtPassword.getPassword());
 
-        User user = complaintService.authenticate(username, password);
+        Session user = complaintService.authenticate(username, password);
         if (user == null) {
             JOptionPane.showMessageDialog(this, "Invalid Username or Password!", "Login Failed", JOptionPane.ERROR_MESSAGE);
             return;
@@ -251,6 +251,7 @@ public class ComplaintTrackerGUI extends JFrame {
     }
 
     private void handleLogout() {
+        complaintService.logout(currentUser);
         currentUser = null;
         cardLayout.show(mainCardContainer, "LOGIN");
     }
@@ -275,11 +276,11 @@ public class ComplaintTrackerGUI extends JFrame {
         }
 
         complaintService.registerComplaint(
+                currentUser,
                 title,
                 (String) cbCategory.getSelectedItem(),
                 desc,
-                (String) cbPriority.getSelectedItem(),
-                currentUser.getUsername()
+                (String) cbPriority.getSelectedItem()
         );
 
         txtTitle.setText("");
@@ -315,7 +316,7 @@ public class ComplaintTrackerGUI extends JFrame {
                 remarks = "Updated by Admin";
             }
 
-            complaintService.updateStatus(id, newStatus, remarks);
+            complaintService.updateStatus(currentUser, id, newStatus, remarks);
             loadComplaints();
         }
     }
@@ -330,20 +331,14 @@ public class ComplaintTrackerGUI extends JFrame {
         int id = (int) tableModel.getValueAt(selectedRow, 0);
         int confirm = JOptionPane.showConfirmDialog(this, "Are you sure you want to delete complaint #" + id + "?", "Confirm Delete", JOptionPane.YES_NO_OPTION);
         if (confirm == JOptionPane.YES_OPTION) {
-            complaintService.deleteComplaint(id);
+            complaintService.deleteComplaint(currentUser, id);
             loadComplaints();
         }
     }
 
     private void loadComplaints() {
         tableModel.setRowCount(0);
-        List<Complaint> list;
-
-        if (currentUser.getRole().equalsIgnoreCase("ADMIN")) {
-            list = complaintService.getAllComplaints();
-        } else {
-            list = complaintService.getComplaintsByUser(currentUser.getUsername());
-        }
+        List<Complaint> list = complaintService.getComplaints(currentUser);
 
         for (Complaint c : list) {
             tableModel.addRow(new Object[]{
