@@ -1,0 +1,29 @@
+# Build output and local Maven installation
+/target/
+/apache-maven-*/
+/.maven-repository/
+
+# IDE settings
+.idea/
+*.iml
+.settings/
+.classpath
+.project
+nbproject/private/
+.vscode/
+
+# Local configuration, databases, logs, and temporary files
+.env
+.env.*
+*.log
+*.tmp
+*.bak
+*.db
+*.sqlite
+*.sqlite3
+*.sql
+.DS_Store
+Thumbs.db
+
+# Team report: excluded pending permission to publish
+/AJP_Mini_Project-snapshots.pdf
