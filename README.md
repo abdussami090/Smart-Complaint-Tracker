@@ -1,85 +1,209 @@
 # Smart Complaint Tracker
 
-A Java desktop application for recording and tracking complaints. It uses a Swing interface, Spring for dependency injection and transactions, Hibernate ORM for persistence, and MySQL for storage.
+A Java desktop application for registering, viewing, and managing complaints. It uses **Swing** for the user interface, **Spring** for dependency injection and transactions, **Hibernate** for persistence, and **MySQL** for storage.
 
-## Problem statement
+**Project type:** Academic team mini-project  
+**Java version:** 17  
+**Status:** Source published privately; application startup, database integration, and a downloadable release are pending verification.
 
-Complaints can be difficult to follow when they are recorded in scattered documents or informal messages. This project provides a central place to submit complaints and maintain their status and resolution remarks.
+## Problem Statement
+
+Complaints recorded in scattered documents or informal messages can be difficult to follow up. Smart Complaint Tracker provides a centralized desktop interface to register complaints, monitor their status, and record resolution remarks.
 
 ## Features
 
-- Sign in with an explicitly provisioned citizen or administrator account.
-- Citizens can submit complaints with a title, category, priority, and description, and view complaints filed under their username.
-- Administrators can view all complaints, update their status and remarks, and delete complaints.
-- Store user passwords as BCrypt hashes; no demo accounts are created automatically.
+### Citizen
 
-## Technology and architecture
+- Sign in with an explicitly provisioned citizen account.
+- Register a complaint with a title, category, priority, and description.
+- View complaints submitted under the signed-in username.
+- Check complaint status and resolution remarks.
 
-Java 17, Java Swing, Spring Framework, Hibernate ORM, MySQL, and Maven.
+### Administrator
 
-```text
-Swing GUI -> Spring service -> Hibernate DAO -> MySQL
-                               | 
-                         Entity models
+- Sign in with an administrator account.
+- View registered complaints.
+- Update complaint status and resolution remarks.
+- Delete complaint records.
+
+### Technical Features
+
+- Java Swing desktop UI.
+- Spring dependency injection and transaction management.
+- Hibernate ORM with MySQL persistence.
+- Separate model, DAO, service, and GUI layers.
+- BCrypt password hashing and command-line account provisioning.
+- Maven build with a packaged JAR.
+
+## Technology Stack
+
+| Technology | Purpose |
+| --- | --- |
+| Java 17 | Application logic |
+| Java Swing | Desktop user interface |
+| Spring Framework | Dependency injection and transactions |
+| Hibernate ORM | Database persistence |
+| MySQL | Relational database |
+| Maven | Dependencies and packaging |
+| BCrypt | Password hashing |
+
+## Architecture
+
+```mermaid
+flowchart TD
+    GUI["Swing GUI"] --> SERVICE["Spring service layer"]
+    SERVICE --> DAO["Hibernate DAO layer"]
+    DAO --> DB[("MySQL database")]
+    SERVICE --> MODEL["User and Complaint models"]
+    DAO --> MODEL
 ```
 
-The GUI collects input and displays complaints. The service coordinates operations and transactions; DAO classes access the database; model classes represent users and complaints. `com.tracker.SmartComplaintTracker` is the application entry point.
+`com.tracker.SmartComplaintTracker` is the application entry point. The Swing GUI handles user interaction; the service layer coordinates operations and transactions; DAO classes perform database access; entity models represent users and complaints.
 
 ## Requirements
 
-- JDK 17 and Maven 3.9.x
-- MySQL server and a graphical desktop environment
-- A dedicated MySQL account and database
+- JDK 17
+- Maven 3.9.x
+- MySQL server
+- A desktop environment capable of running Java Swing
+- A dedicated MySQL database and account
 
-## Database setup
+Check the installed tools:
 
-In a MySQL administrator session, create the database and a dedicated local account. Replace the placeholder with a strong unique password; do not commit it to the repository.
-
-```sql
-CREATE DATABASE smart_complaint_db;
-CREATE USER 'complaint_app'@'localhost' IDENTIFIED BY 'REPLACE_WITH_A_STRONG_UNIQUE_PASSWORD';
-GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES ON smart_complaint_db.* TO 'complaint_app'@'localhost';
+```bash
+java -version
+mvn -version
 ```
 
-Hibernate currently updates the schema at startup, so this example grants schema permissions. For a production setup, manage schema migrations separately, disable `hibernate.hbm2ddl.auto`, and reduce the account's privileges. Use a certificate-verified TLS connection for a remote database.
+## Local Setup
 
-Set these environment variables securely in the session before running the application:
+### 1. Clone the repository
 
-- `DB_URL`: for example, `jdbc:mysql://localhost:3306/smart_complaint_db`. If XAMPP uses port **3311**, use `3311` instead.
-- `DB_USER`: the dedicated MySQL username.
-- `DB_PASSWORD`: its password.
+```bash
+git clone https://github.com/abdussami090/Smart-Complaint-Tracker.git
+cd Smart-Complaint-Tracker
+```
 
-No accounts are created automatically. Existing plaintext passwords are rejected; back up the database and replace old accounts before using this version. Retain the same usernames and roles when recreating them if existing complaints must remain associated with those usernames.
+The repository is currently private, so cloning requires authorized GitHub access.
 
-## Build and run
+### 2. Prepare the database
 
-From the project root:
+In a MySQL administrator session, run:
+
+```sql
+CREATE DATABASE IF NOT EXISTS smart_complaint_db;
+
+CREATE USER 'complaint_app'@'localhost'
+IDENTIFIED BY 'REPLACE_WITH_A_STRONG_UNIQUE_PASSWORD';
+
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES
+ON smart_complaint_db.*
+TO 'complaint_app'@'localhost';
+```
+
+Replace the placeholder with a unique password. These schema-level permissions support the **current local development setup**, which lets Hibernate update the schema automatically. A production system should use managed migrations and a more restricted database account.
+
+### 3. Set environment variables
+
+The application reads the following values:
+
+| Variable | Purpose |
+| --- | --- |
+| `DB_URL` | JDBC connection URL |
+| `DB_USER` | MySQL username |
+| `DB_PASSWORD` | MySQL password |
+
+For example, in a Windows PowerShell session:
 
 ```powershell
+$env:DB_URL = "jdbc:mysql://localhost:3306/smart_complaint_db"
+$env:DB_USER = "complaint_app"
+$env:DB_PASSWORD = Read-Host "Enter your local database password"
+```
+
+If your MySQL server uses port **3311**, replace `3306` with `3311` in `DB_URL`. Use a trusted local terminal when entering credentials. Never commit real passwords or local configuration files to Git.
+
+### 4. Build
+
+```bash
 mvn clean package
-java -jar target/SmartComplaintTracker-1.0-SNAPSHOT.jar --create-user <username> <ADMIN|CITIZEN>
+```
+
+The Maven build has been reported successful with Java 17 and generates a shaded JAR at `target/SmartComplaintTracker-1.0-SNAPSHOT.jar`. The packaged application's startup still needs to be tested with a configured database.
+
+### 5. Provision accounts
+
+No default user accounts are created automatically. Create an account from a trusted local terminal:
+
+```bash
+java -jar target/SmartComplaintTracker-1.0-SNAPSHOT.jar --create-user demo_citizen CITIZEN
+```
+
+Create an administrator account separately:
+
+```bash
+java -jar target/SmartComplaintTracker-1.0-SNAPSHOT.jar --create-user demo_admin ADMIN
+```
+
+The provisioning command prompts for a password without echoing it. Passwords must have **at least 12 characters** and be no more than **72 UTF-8 bytes**. Old plaintext passwords are rejected; back up and migrate existing accounts before using this version.
+
+### 6. Run the application
+
+```bash
 java -jar target/SmartComplaintTracker-1.0-SNAPSHOT.jar
 ```
 
-The account command requires an interactive console and prompts for a password without echo. Passwords must be at least 12 characters and at most 72 UTF-8 bytes. Run it for each account before signing in. Keep the provisioning command and database access restricted to trusted operators.
+The Java Swing window should open after a successful database connection. Account provisioning, GUI startup, and complaint workflows have **not yet been verified end-to-end** in the packaged release.
 
 ## Screenshots
 
-Add screenshots of the login screen and complaint dashboard here after removing any real user data.
+Sanitized screenshots will be added after local verification:
 
-## Known limitations
+- Login screen
+- Citizen dashboard and complaint form
+- Administrator dashboard
+- Complaint status and resolution update
 
-- The application requires a running MySQL server and a desktop environment; startup and database integration depend on local configuration.
-- Role restrictions are enforced by the desktop interface; service methods do not independently authorize each operation. This should be addressed before wider deployment.
-- Accounts are provisioned through a local command; there is no account recovery or password reset interface.
-- Hibernate automatically updates the schema. There is no managed migration process or automated test suite in the project.
+Use fictional test accounts and complaints in all public screenshots.
 
-## Future improvements
+## Testing Status
 
-- Enforce authorization in the service layer and add automated integration tests.
-- Add managed database migrations and account recovery.
-- Improve validation and user feedback, and provide sanitized screenshots.
+| Check | Status |
+| --- | --- |
+| Maven package build | Passed (reported) |
+| Shaded JAR generated | Yes (reported) |
+| JAR startup with MySQL | Not yet verified |
+| Citizen and administrator login | Not yet verified |
+| Complaint creation, viewing, updates, and deletion | Not yet verified end-to-end |
+| Automated tests | Not yet added |
 
-## Team contributions
+## Known Limitations
 
-This was developed as a team mini-project. Add contributor names and verified responsibilities with their permission before publication.
+- A running MySQL server and graphical desktop are required.
+- Role restrictions are currently applied by the desktop GUI. **Service-layer authorization is not yet enforced** and must be improved before wider use.
+- The client connects directly to MySQL; this architecture is intended for a controlled local demonstration, **not an internet-facing multi-user production deployment**.
+- There is no account-recovery or password-reset interface.
+- Hibernate currently updates the schema automatically; there is no managed migration process.
+- Automated integration tests and a verified downloadable release are pending.
+
+## Planned Improvements
+
+- Enforce role-based authorization in the service layer.
+- Add automated unit and database integration tests.
+- Replace automatic schema updates with managed migrations.
+- Improve input validation and error feedback.
+- Add account recovery and simplified desktop distribution.
+- Add screenshots and a short demonstration video.
+
+## Team Contributions
+
+This was developed as an academic **team mini-project**. Contributor names and verified individual responsibilities will be added with the team's permission before public publication.
+
+## Repository and Release
+
+- **Source code:** [Smart Complaint Tracker on GitHub](https://github.com/abdussami090/Smart-Complaint-Tracker)
+- **Public downloadable release:** Not yet available. A release will be created only after startup, database integration, and authorization have been tested.
+
+---
+
+**Smart Complaint Tracker** demonstrates desktop UI development, layered Java architecture, ORM-based persistence, and complaint-management workflows.
