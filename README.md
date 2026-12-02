@@ -4,7 +4,9 @@ A Java desktop application for registering, viewing, and managing complaints. It
 
 **Project type:** Academic team mini-project  
 **Java version:** 17  
-**Status:** Source published privately; application startup, database integration, and a downloadable release are pending verification.
+**Status:** Private academic repository; Java 17 build and 9 service-layer unit tests pass. MySQL integration and desktop workflows remain unverified.
+
+**Live deployment:** No verified live URL. This is a desktop application, and GitHub has no configured homepage or deployment records (checked 2 December 2026).
 
 ## Problem Statement
 
@@ -61,6 +63,21 @@ flowchart TD
 
 `com.tracker.SmartComplaintTracker` is the application entry point. The Swing GUI handles user interaction; the service layer coordinates operations and transactions; DAO classes perform database access; entity models represent users and complaints.
 
+## Repository Structure
+
+```text
+src/main/java/com/tracker/
+  SmartComplaintTracker.java   # Startup and account provisioning command
+  ui/                         # Swing screens and actions
+  service/                    # Authentication, authorization, transactions
+  dao/                        # Hibernate queries and persistence
+  model/                      # User and Complaint entities
+src/main/resources/applicationContext.xml
+src/test/java/com/tracker/service/ComplaintServiceTest.java
+.github/workflows/maven.yml    # Java 17 test and package workflow
+docs/DEMO.md                  # Manual verification and screenshot guide
+```
+
 ## Requirements
 
 - JDK 17
@@ -102,7 +119,7 @@ ON smart_complaint_db.*
 TO 'complaint_app'@'localhost';
 ```
 
-Replace the placeholder with a unique password. These schema-level permissions support the **current local development setup**, which lets Hibernate update the schema automatically. A production system should use managed migrations and a more restricted database account.
+Replace the placeholder with a unique password. The committed configuration uses Hibernate `hbm2ddl.auto=update`, which can create or alter tables at startup. Use a new, isolated demo database. For an established database, back up data and replace automatic updates with reviewed migrations and schema validation before use.
 
 ### 3. Set environment variables
 
@@ -119,10 +136,11 @@ For example, in a Windows PowerShell session:
 ```powershell
 $env:DB_URL = "jdbc:mysql://localhost:3306/smart_complaint_db"
 $env:DB_USER = "complaint_app"
-$env:DB_PASSWORD = Read-Host "Enter your local database password"
+$demoPassword = Read-Host "Enter your local database password" -AsSecureString
+$env:DB_PASSWORD = [System.Net.NetworkCredential]::new("", $demoPassword).Password
 ```
 
-If your MySQL server uses port **3311**, replace `3306` with `3311` in `DB_URL`. Use a trusted local terminal when entering credentials. Never commit real passwords or local configuration files to Git.
+Replace `3306` with your MySQL server port if different. Use a trusted local terminal when entering credentials. Never commit real passwords or local configuration files to Git.
 
 ### 4. Build
 
@@ -130,7 +148,7 @@ If your MySQL server uses port **3311**, replace `3306` with `3311` in `DB_URL`.
 mvn clean package
 ```
 
-The Maven build passed locally with Java 17 and generates a shaded JAR at `target/SmartComplaintTracker-1.0-SNAPSHOT.jar`. The packaged application's startup still needs to be tested with a configured database.
+The Maven build was verified on 2 December 2026 with Java 17 and Maven 3.9.9 and generates a shaded JAR at `target/SmartComplaintTracker-1.0-SNAPSHOT.jar`. The packaged application's startup still needs to be tested with a configured database.
 
 ### 5. Provision accounts
 
@@ -154,24 +172,28 @@ The provisioning command prompts for a password without echoing it. Passwords mu
 java -jar target/SmartComplaintTracker-1.0-SNAPSHOT.jar
 ```
 
-The Java Swing window should open after a successful database connection. Account provisioning, GUI startup, and complaint workflows have **not yet been verified end-to-end** against an isolated MySQL database. Both JAR commands were checked against an intentionally unreachable synthetic address and reached the expected connection failure.
+The Java Swing window should open after a successful database connection. Account provisioning, GUI startup, and complaint workflows have **not yet been verified end-to-end** against an isolated MySQL database. A headless startup smoke check uses an intentionally unreachable synthetic database address; this does not verify a working MySQL connection or the GUI.
 
 ## Screenshots
 
-Sanitized screenshots will be added after local verification. See [the capture plan and demo script](docs/DEMO.md):
+Sanitized screenshots will be added after local verification. No application screenshots are included because a working isolated database connection has not been configured for capture. See [the capture plan and demo script](docs/DEMO.md):
 
 - Login screen
-- Citizen dashboard and complaint form
+- Citizen dashboard
+- Complaint registration form
+- Complaint list
 - Administrator dashboard
 - Complaint status and resolution update
 
-Use fictional test accounts and complaints in all public screenshots.
+Save sanitized captures under `docs/screenshots/` and use fictional test accounts and complaints.
 
 ## Testing Status
 
+Last local verification: **2 December 2026**, Java 17, Maven 3.9.9. Run `mvn clean test` for the database-independent unit tests. Run `mvn clean package` to build the shaded JAR. These tests use mocked DAOs and do not verify MySQL.
+
 | Check | Status |
 | --- | --- |
-| Maven clean test | Passed: 9 tests, 0 failures, 0 errors, 0 skipped |
+| Unit tests during `mvn clean package` | Passed: 9 tests, 0 failures, 0 errors, 0 skipped |
 | Maven clean package and shaded JAR | Passed; manifest and key resources inspected |
 | JAR startup with MySQL | Not yet verified |
 | Citizen and administrator login | Not yet verified |
@@ -184,8 +206,10 @@ Use fictional test accounts and complaints in all public screenshots.
 - Service-layer operations check authenticated sessions and roles. These checks cannot protect against a user who controls the client or has direct database access.
 - The client connects directly to MySQL; this architecture is intended for a controlled local demonstration, **not an internet-facing multi-user production deployment**.
 - There is no account-recovery or password-reset interface.
-- Hibernate currently updates the schema automatically; there is no managed migration process.
+- The committed configuration automatically updates the database schema; managed migrations are not implemented.
 - Automated integration tests and a verified downloadable release are pending.
+
+Build warnings include the relocated MySQL Connector artifact, overlapping shaded resources/classes (including Commons Logging), and Java module encapsulation warnings. A successful package does not establish database or GUI compatibility.
 
 ## Planned Improvements
 
@@ -194,6 +218,12 @@ Use fictional test accounts and complaints in all public screenshots.
 - Improve input validation and error feedback.
 - Add account recovery and simplified desktop distribution.
 - Add screenshots and a short demonstration video.
+
+## Repository Hygiene
+
+Build output, local Maven caches, IDE metadata, environment files, local databases, logs, and private key material are ignored. The local team-report PDF remains excluded from publication. SQL files can be tracked so future reviewed schema migrations are not silently ignored.
+
+A review of tracked source/configuration and reachable Git history found no obvious embedded credentials or personal contact details. Pattern checks are limited and are not a guarantee that every secret has been detected.
 
 ## Team Contributions
 

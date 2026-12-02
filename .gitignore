@@ -21,9 +21,16 @@ nbproject/private/
 *.db
 *.sqlite
 *.sqlite3
-*.sql
 .DS_Store
 Thumbs.db
 
 # Team report: excluded pending permission to publish
 /AJP_Mini_Project-snapshots.pdf
+
+# Local credentials and private key material
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+/local-config/

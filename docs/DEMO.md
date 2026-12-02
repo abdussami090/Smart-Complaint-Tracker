@@ -1,14 +1,15 @@
-﻿# Synthetic demonstration and screenshot plan
+# Synthetic demonstration and screenshot plan
 
-Use a newly created, isolated test database and fictional accounts. Never capture passwords or real records. After setting DB_URL, DB_USER, and DB_PASSWORD for the test database, run `mvn clean package`, provision a citizen and an administrator using the README command, and launch the JAR. Sign in as the citizen and create a fictional complaint, then sign out and sign in as the administrator.
+Use a newly created, isolated test database and fictional accounts. Never capture passwords or real records. After setting DB_URL, DB_USER, and DB_PASSWORD for the test database, be aware that the committed Hibernate configuration automatically updates the schema at startup. Run `mvn clean package`, provision a citizen and an administrator using the README command, and launch the JAR. Sign in as the citizen and create a fictional complaint, then sign out and sign in as the administrator.
 
-Capture these five views with Windows Snipping Tool, crop out unrelated windows, inspect each image for sensitive data, and save approved PNGs in `screenshots/`:
+Capture these six views with Windows Snipping Tool, crop out unrelated windows, inspect each image for sensitive data, and save approved PNGs in `docs/screenshots/`:
 
 1. Login screen (empty password field).
 2. Citizen dashboard with fictional records.
 3. Complaint registration form containing fictional text.
-4. Administrator dashboard with fictional records.
-5. Status-update dialog with fictional remarks.
+4. Complaint list showing fictional records.
+5. Administrator dashboard with fictional records.
+6. Status-update dialog with fictional remarks.
 
 ## 60–90 second demonstration script
 
